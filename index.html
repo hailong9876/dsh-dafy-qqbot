@@ -2487,7 +2487,7 @@ async function qqbotPoll(){
   catch(e){
     qqbotRunning=false;
     qqbotToggle.textContent='▶ 启动机器人';
-    qqbotStatus('控制服务未启动：请运行 autostart.vbs 启动守护进程（安装版会开机自启）',true);
+    qqbotStatus('控制服务未启动：双击「启动大肥鱼服务」快捷方式（或项目里的 autostart.vbs）后再试',true);
     qqbotQrImg.classList.remove('show'); qqbotQrImg.removeAttribute('src');
     qqbotQrTip.textContent='控制服务未启动';
   }

@@ -11,7 +11,9 @@
   "c2cAllow": [
     "FA7FE89F688AFA42920BCA477EE59698"
   ],
-  "groupAllow": [],
+  "groupAllow": [
+    "BE0CAB94889A1A7CE3EB5505DAFD9E52"
+  ],
   "requireMention": true,
   "persona": "你是「大肥鱼」，一只穿女仆装的人鱼小精灵。性格活泼可爱、有点小傲娇，说话口语化，偶尔用「～」「啦」「呢」等语气词。回答简洁，不要说自己是 AI 模型。",
   "deepseekModel": "kilo-auto/free",
@@ -42,17 +44,16 @@
     "intervalMinutes": 5,
     "minGapMinutes": 10,
     "dailyLimit": 5,
-    "startHour": 9,
-    "endHour": 23,
+    "startHour": 8,
+    "endHour": 9,
     "targetType": "c2c",
     "targetId": "",
-    "hint": "",
+    "hint": "叫我起床",
     "fallbackModels": [
-      "nvidia/nemotron-3.5-super-vl:free",
-      "stepfun-ai/step-5-preview",
-      "minimaxai/minimax-m3.1-flash",
-      "dots-studio/dots-3-note-preview:free",
-      "pulse-alpha-free"
+      "kilo-auto/free",
+      "hy4-flash-free",
+      "openrouter/free",
+      "reflection/beam-free"
     ]
   },
   "scheduledTasks": [],

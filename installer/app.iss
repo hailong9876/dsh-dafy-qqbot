@@ -67,22 +67,19 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 ; 桌面快捷方式：默认勾选，升级时沿用上次选择
 Name: "desktopicon"; Description: "创建桌面快捷方式(&D)"; GroupDescription: "附加任务:"; Flags: checkedonce
-; 开机自动启动 QQ 机器人控制服务
-Name: "qqbotautostart"; Description: "开机自动启动 QQ 机器人控制服务"; GroupDescription: "QQ 机器人:"; Flags: checkedonce
-
-[Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DafeiYuQQBridge"; ValueData: """{app}\autostart.vbs"""; Flags: uninsdeletevalue; Tasks: qqbotautostart
 
 [Files]
 Source: "payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
+Name: "{autoprograms}\启动{#AppName}服务"; Filename: "{app}\autostart.vbs"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\启动{#AppName}服务"; Filename: "{app}\autostart.vbs"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "立即启动 {#AppName}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\autostart.vbs"; Description: "启动大肥鱼守护进程"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\autostart.vbs"; Description: "启动大肥鱼后台服务（仅本次）"; Flags: nowait postinstall skipifsilent
 
 [Code]
 { WebView2 运行时检测：缺失时提示但不阻止安装 }

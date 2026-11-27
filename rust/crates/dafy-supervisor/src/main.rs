@@ -3,8 +3,8 @@
 //! 行为对齐原 Node 守护脚本：
 //! - 先探测端口，缺哪个起哪个，不重复拉起；
 //! - bridge 起来后再等 TTS 预热（最长 90s）；
-//! - 每 30 秒巡检一次，掉线就重启；
-//! - 子进程隐藏窗口、独立运行，守护进程退出后仍保留（与旧行为一致）。
+//! - 子进程隐藏窗口、独立运行，本程序退出后仍保留；
+//! - 启动完成后即退出，不做定时巡检（按手动启动方式运行）。
 //!
 //! 新增：
 //! - 单实例互斥量，防重复守护；
@@ -260,17 +260,7 @@ impl Supervisor {
 
         let up = self.probe_all().await;
         self.print_status(&up).await;
-        self.logger.info("守护已启动，每 30 秒巡检一次；关闭本窗口不影响子服务");
-    }
-
-    async fn watchdog_pass(&self) {
-        let up = self.probe_all().await;
-        for (i, svc) in self.services.iter().enumerate() {
-            if !up[i] {
-                self.logger.warn(format!("[watchdog] {} 掉线，尝试重启", svc.name));
-                self.ensure_started(i).await;
-            }
-        }
+        self.logger.info("启动流程结束（未开启巡检看护）");
     }
 }
 
@@ -419,24 +409,23 @@ fn resolve_python(root: &Path) -> PathBuf {
 
 struct Args {
     once: bool,
-    kill_children: bool,
 }
 
 fn parse_args() -> Args {
     let mut once = false;
-    let mut kill_children = false;
     for a in std::env::args().skip(1) {
         match a.as_str() {
             "--once" => once = true,
-            "--kill-children" => kill_children = true,
             "-h" | "--help" => {
-                println!("用法: dafy-supervisor [--once] [--kill-children]");
+                println!("用法: dafy-supervisor [--once]");
+                println!("  不带参数：只拉起缺失的服务，就绪后立即退出（不做巡检看护）");
+                println!("  --once  ：只读检查各服务状态，不拉起任何进程");
                 std::process::exit(0);
             }
             _ => {}
         }
     }
-    Args { once, kill_children }
+    Args { once }
 }
 
 #[tokio::main(flavor = "multi_thread", worker_threads = 2)]
@@ -485,27 +474,8 @@ async fn main() {
 
     sup.bootstrap().await;
 
-    let mut interval = tokio::time::interval(Duration::from_secs(30));
-    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-    interval.tick().await; // 第一次 tick 立即返回，跳过，避免刚启动就重复巡检
-
-    loop {
-        tokio::select! {
-            _ = tokio::signal::ctrl_c() => {
-                logger.info("收到退出信号，守护进程结束（子服务按现有约定继续运行）");
-                if args.kill_children {
-                    for (i, svc) in sup.services.iter().enumerate() {
-                        if let Some(pid) = sup.states[i].lock().await.pid {
-                            logger.info(format!("结束 {}（pid {}）", svc.name, pid));
-                            process::kill_tree(pid);
-                        }
-                    }
-                }
-                break;
-            }
-            _ = interval.tick() => {
-                sup.watchdog_pass().await;
-            }
-        }
-    }
+    logger.info("启动完成，未开启巡检看护（服务按需手动再次运行本程序拉起）");
+    let up = sup.probe_all().await;
+    let all_ok = up.iter().all(|v| *v);
+    std::process::exit(if all_ok { 0 } else { 2 });
 }

@@ -62,7 +62,7 @@
 大肥鱼/
 ├─ index.html                 大屏前端（单文件，含全部面板逻辑）
 ├─ 大肥鱼大屏.exe             WebView2 桌面外壳
-├─ autostart.vbs              开机/手动启动入口（拉起 Rust 守护进程）
+├─ autostart.vbs              手动启动入口（拉起 Rust 启动器，就绪后自动退出）
 ├─ 启动全部服务.cmd           一键启动并等待就绪
 ├─ native.ps1                 电脑控制底层脚本（截屏/OCR/键鼠/窗口）
 ├─ assets/                    桌宠与界面素材
@@ -70,7 +70,7 @@
 ├─ 安装包/                    安装包说明与使用模板
 ├─ third_party/python311/     内置 Python 运行时（TTS 用）
 ├─ rust/                      Rust 核心服务源码
-│   ├─ crates/dafy-supervisor 守护进程：保活所有后台服务（替代旧 keep_alive.js）
+│   ├─ crates/dafy-supervisor 启动器：按需拉起后台服务（不常驻、不巡检）
 │   ├─ crates/dafy-bridge     本地控制服务（端口 18902，替代旧 qqbot/bridge）
 │   └─ crates/dafy-pc         电脑控制服务（端口 18907，替代旧 pc-server）
 ├─ mcp-server/                MCP 服务
@@ -106,9 +106,11 @@
 
 ### 2. 启动后台服务
 
-双击根目录的 `autostart.vbs`（静默后台启动），或运行 `启动全部服务.cmd`（带就绪等待与状态提示）。
+双击根目录的 `autostart.vbs`（静默启动，就绪后自动退出），或运行 `启动全部服务.cmd`（带就绪等待与状态提示），或双击桌面「启动大肥鱼服务」快捷方式。
 
-Rust 守护进程（`dafy-supervisor`）会依次检查并拉起：
+> 默认不开机自启、不做常驻巡检。服务挂掉后再运行一次启动入口即可（已在运行的服务会自动跳过）。
+
+Rust 启动器（`dafy-supervisor`）会依次检查并拉起：
 
 | 服务 | 端口 | 实现 |
 |---|---|---|

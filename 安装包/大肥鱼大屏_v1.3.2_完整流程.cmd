@@ -131,9 +131,9 @@ where node >nul 2>nul || (
   goto menu
 )
 echo 正在启动…（首次 ChatTTS 模型加载约 40-60 秒）
-start "大肥鱼服务守护" wscript "%APP%\autostart.vbs"
+start "大肥鱼服务启动" wscript "%APP%\autostart.vbs"
 echo.
-echo 已后台启动 Rust 守护进程，日志见 rust\logs\supervisor-*.log。
+echo 已后台启动大肥鱼服务（启动完成后自动退出，不常驻看护），日志见 rust\logs\supervisor-*.log。
 timeout /t 5 >nul
 goto status
 
