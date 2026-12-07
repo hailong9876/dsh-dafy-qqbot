@@ -33,3 +33,6 @@ qa/
 
 # 全局日志
 *.log
+
+# Inno Setup 自带示例的编译中间产物
+installer/tools/**/obj/

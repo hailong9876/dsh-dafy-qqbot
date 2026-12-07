@@ -181,7 +181,14 @@ async fn ensure_ofm(app: &Arc<App>) {
         .parent()
         .map(|p| p.join("dsh-our-free-model"))
         .unwrap_or_else(|| app.paths.root.join("dsh-our-free-model"));
-    let cli = dir.join("cli.mjs");
+    let cli = {
+        let p = dir.join("packages").join("standalone").join("cli.mjs");
+        if p.is_file() {
+            p
+        } else {
+            dir.join("cli.mjs")
+        }
+    };
     if !cli.is_file() {
         app.logger.warn(format!("[ofm] 找不到 {}", cli.display()));
         return;
